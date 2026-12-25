@@ -18,13 +18,13 @@ button{font:700 17px/1 Rubik,system-ui,sans-serif;color:inherit;border:0;cursor:
 button:focus-visible{outline:4px solid var(--yolk);outline-offset:3px}
 [hidden]{display:none!important}
 #c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
-#hud{position:fixed;inset:10px 12px auto;display:flex;gap:8px;align-items:flex-start;pointer-events:none;text-shadow:0 2px 0 var(--deep)}
+#hud{position:fixed;inset:10px 12px auto;display:flex;gap:8px;align-items:flex-start;pointer-events:none;text-shadow:0 2px 0 var(--deep),0 0 10px #000c}
 #hud b{font:400 22px/1 Chango,"Arial Black",sans-serif}
 #hud span{margin-right:auto;font-size:14px;line-height:1.25}#hud i{font-style:normal}
 #hud button{pointer-events:auto;height:44px;padding:0 14px;border-radius:22px;background:var(--deep);font-size:14px}
 #map{position:fixed;top:62px;right:12px;width:72px;height:98px;border-radius:10px;opacity:.85;pointer-events:none}
 .view{position:fixed;left:0;right:0;pointer-events:none;overflow:hidden}
-.view::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,#0000 55%,#0008 115%)}
+.view::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,#0000 65%,#0005 120%)}
 .cross{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;border:3px solid #fff;opacity:.9}
 .cross::after{content:"";position:absolute;inset:8px;border-radius:50%;background:#fff}
 .ring{position:absolute;left:50%;top:50%;width:80px;height:80px;margin:-40px;border-radius:50%;border:6px solid #fff;opacity:0;will-change:transform,opacity}
@@ -46,7 +46,7 @@ body.duo .act{width:74px;height:74px;font-size:15px}body.duo #t0b{bottom:74px;ri
 #joy0 i,#joy1 i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#ffffffb0}
 @media(hover:hover) and (pointer:fine){.act{display:none}}
 #pops div{position:fixed;left:0;top:0;font:17px/1 Chango,"Arial Black",sans-serif;white-space:nowrap;pointer-events:none;text-shadow:0 2px 0 var(--deep),0 0 6px var(--deep);will-change:transform,opacity;opacity:0}
-#ban{position:fixed;inset:20% 16px auto;text-align:center;pointer-events:none;text-shadow:0 4px 0 var(--deep)}
+#ban{position:fixed;inset:20% 16px auto;text-align:center;pointer-events:none;text-shadow:0 3px 0 var(--deep),0 0 14px #000c,0 0 30px #000a}
 #ban .big{font-size:clamp(30px,8vw,52px)}#ban p{margin:8px auto 0;font-weight:700;font-size:18px;max-width:22em}
 #ban.go{animation:pop .45s cubic-bezier(.2,2.2,.5,1)}@keyframes pop{from{transform:scale(.3,1.7)}}
 .ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 18px 24px;overflow:auto}
@@ -55,6 +55,7 @@ body.duo .act{width:74px;height:74px;font-size:15px}body.duo #t0b{bottom:74px;ri
 @keyframes jig{0%,60%,100%{transform:none}10%{transform:scale(1.05,.9) skewX(-5deg)}22%{transform:scale(.96,1.07) skewX(5deg)}34%{transform:scale(1.02,.97) skewX(-3deg)}46%{transform:skewX(1.5deg)}}
 .ov p{margin:8px 0 0;max-width:30em}
 .how{list-style:none;margin:0 0 16px;padding:0;text-align:left;font-size:15px;display:grid;gap:3px}.how b{color:var(--yolk)}
+#gfx{display:block;margin:14px auto 0;height:44px;padding:0 18px;border-radius:22px;background:#0b1c5a;font-size:15px}
 .btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 .btns button{min-height:54px;padding:0 24px;border-radius:27px;background:var(--red);box-shadow:0 6px 0 #a00c2c}
 .btns button+button{background:#fff;color:var(--deep);box-shadow:0 6px 0 #9fb2ea}
@@ -86,7 +87,7 @@ body.duo .act{width:74px;height:74px;font-size:15px}body.duo #t0b{bottom:74px;ri
   <li><b>Throw</b> with the red button (or click)</li>
   <li><b>Catch</b> when the ring turns yellow (or right-click, or C)</li>
   <li><b>Get stabbed</b> and you keep the knife</li></ul>
-  <div class="btns"><button id="solo">Play solo</button><button id="online">Play online</button><button id="duo">Split screen</button></div></div>
+  <div class="btns"><button id="solo">Play solo</button><button id="online">Play online</button><button id="duo">Split screen</button></div><button id="gfx">Graphics: realistic</button></div>
 </div>
 <div class="ov" id="net" hidden><h2>Play online</h2><p id="nn" hidden></p>
  <div id="nl"><p>No account needed. Anyone on this page can see and join open games.</p><label>Your jello name<input id="nick" maxlength="12" autocomplete="off" placeholder="Leave blank for a random one"></label><p id="ns" aria-live="polite">Connecting…</p><div id="gl"></div>
@@ -94,10 +95,10 @@ body.duo .act{width:74px;height:74px;font-size:15px}body.duo #t0b{bottom:74px;ri
  <div id="nr" hidden><div class="teams"><div><b>Red team</b><ul id="t0"></ul></div><div><b>Lime team</b><ul id="t1"></ul></div></div><p id="nw"></p>
   <div class="btns"><button id="go">Start match</button><button id="swap">Switch team</button><button id="nleave">Leave</button></div></div></div>
 <div class="ov" id="over" hidden><h2 id="ot"></h2><div class="big" id="os"></div><p id="ob"></p><div class="btns"><button id="again">Again</button><button id="home">Menu</button></div></div>
-<script src="three.min.js?v=4"></script>
-<script src="mqtt.min.js?v=4"></script>
-<script src="sim.js?v=4"></script>
-<script src="net.js?v=4"></script>
-<script src="view.js?v=4"></script>
-<script src="main.js?v=4"></script>
+<script src="three.min.js?v=5"></script>
+<script src="mqtt.min.js?v=5"></script>
+<script src="sim.js?v=5"></script>
+<script src="net.js?v=5"></script>
+<script src="view.js?v=5"></script>
+<script src="main.js?v=5"></script>
 </body></html>

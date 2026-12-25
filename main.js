@@ -57,6 +57,7 @@ $('solo').onclick=()=>enter('solo');$('duo').onclick=()=>enter('duo');$('again')
 $('online').onclick=openNet;$('host').onclick=hostGame;$('go').onclick=()=>{letGo();goNet();if(fine)lock()};
 $('nback').onclick=()=>{nv='';note='';show()};$('nleave').onclick=()=>quit('');
 $('swap').onclick=()=>{side=1-side;say({sd:side});render()};$('nick').value=nick;
+$('gfx').onclick=()=>{fastG=!fastG;try{localStorage.setItem('dk-fast',fastG?'1':'0')}catch(_){}setDetail()};
 addEventListener('resize',layout);
 
 let last=0;
@@ -65,5 +66,5 @@ function frame(now){
   if(!paused){readKeys(dt);if(bt>0&&(bt-=dt)<=0)hush();
     let s=dt;if(slow>0){slow-=dt;s*=.35}const n=Math.max(1,Math.ceil(s/.0125));for(let i=0;i<n;i++)step(s/n)}
   netTick(now);draw(ms)}
-demo();show();connect();
+demo();show();setDetail();connect();
 if(gl)requestAnimationFrame(frame);else banner('No 3D here','This browser has WebGL turned off, so the game can’t draw.',1e9);

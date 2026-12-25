@@ -7,7 +7,8 @@ Play: https://jakezegil.github.io/dodge-knife/
 - `sim.js`: the match rules, bots and sound
 - `net.js`: online play (the host's device runs the match)
 - `view.js`: the 3D first-person view
-- `room.bin`: a photographed warehouse used for lighting, reflections and background ([Poly Haven](https://polyhaven.com/hdris), CC0)
+- `hall.jpg`, `room.bin`: the photographed hall you play in, and its lighting ("Dancing Hall", [Poly Haven](https://polyhaven.com/hdris), CC0)
+- `wood-*.jpg`: scanned wood floor (WoodFloor043, [ambientCG](https://ambientcg.com), CC0)
 - `main.js`: touch, mouse and keyboard controls
 
 Uses [three.js](https://threejs.org) r158 and [MQTT.js](https://github.com/mqttjs/MQTT.js) 5.10.1, both MIT. No build step.
