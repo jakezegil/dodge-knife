@@ -57,7 +57,7 @@ $('solo').onclick=()=>enter('solo');$('duo').onclick=()=>enter('duo');$('again')
 $('online').onclick=openNet;$('host').onclick=hostGame;$('go').onclick=()=>{letGo();goNet();if(fine)lock()};
 $('nback').onclick=()=>{nv='';note='';show()};$('nleave').onclick=()=>quit('');
 $('swap').onclick=()=>{side=1-side;say({sd:side});render()};$('nick').value=nick;
-$('gfx').onclick=()=>{fastG=!fastG;try{localStorage.setItem('dk-fast',fastG?'1':'0')}catch(_){}setDetail()};
+$('gfx').onclick=()=>{fastG=!fastG;try{localStorage.setItem('dk-fast',fastG?'1':'0');localStorage.removeItem('dk-level')}catch(_){}setDetail()};
 addEventListener('resize',layout);
 
 let last=0;
