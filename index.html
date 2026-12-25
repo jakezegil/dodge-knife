@@ -55,7 +55,8 @@ body.duo .act{width:74px;height:74px;font-size:15px}body.duo #t0b{bottom:74px;ri
 @keyframes jig{0%,60%,100%{transform:none}10%{transform:scale(1.05,.9) skewX(-5deg)}22%{transform:scale(.96,1.07) skewX(5deg)}34%{transform:scale(1.02,.97) skewX(-3deg)}46%{transform:skewX(1.5deg)}}
 .ov p{margin:8px 0 0;max-width:30em}
 .how{list-style:none;margin:0 0 16px;padding:0;text-align:left;font-size:15px;display:grid;gap:3px}.how b{color:var(--yolk)}
-#gfx{display:block;margin:14px auto 0;height:44px;padding:0 18px;border-radius:22px;background:#0b1c5a;font-size:15px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}.opts button{min-height:44px;padding:0 16px;border-radius:22px;background:#0b1c5a;font-size:14px}
+#gyroHelp{font-size:14px;color:var(--yolk)}
 .btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 .btns button{min-height:54px;padding:0 24px;border-radius:27px;background:var(--red);box-shadow:0 6px 0 #a00c2c}
 .btns button+button{background:#fff;color:var(--deep);box-shadow:0 6px 0 #9fb2ea}
@@ -83,11 +84,11 @@ body.duo .act{width:74px;height:74px;font-size:15px}body.duo #t0b{bottom:74px;ri
  <div><h1>Dodge Knife</h1><p>It's dodgeball, except it's knives. You are jello.</p></div>
  <div><ul class="how">
   <li><b>Move</b> with your left thumb (or WASD)</li>
-  <li><b>Look</b> by swiping on the right (or the mouse)</li>
+  <li><b>Look</b> by turning your phone, or swiping (or the mouse)</li>
   <li><b>Throw</b> with the red button (or click)</li>
   <li><b>Catch</b> when the ring turns yellow (or right-click, or C)</li>
   <li><b>Get stabbed</b> and you keep the knife</li></ul>
-  <div class="btns"><button id="solo">Play solo</button><button id="online">Play online</button><button id="duo">Split screen</button></div><button id="gfx">Graphics: realistic</button></div>
+  <div class="btns"><button id="solo">Play solo</button><button id="online">Play online</button><button id="duo">Split screen</button></div><div class="opts"><button id="gyro" hidden>Turn phone to look: on</button><button id="gfx">Graphics: realistic</button></div><p id="gyroHelp" hidden>Your browser blocked motion access. Close this tab, open the game again, and tap Allow when it asks.</p></div>
 </div>
 <div class="ov" id="net" hidden><h2>Play online</h2><p id="nn" hidden></p>
  <div id="nl"><p>No account needed. Anyone on this page can see and join open games.</p><label>Your jello name<input id="nick" maxlength="12" autocomplete="off" placeholder="Leave blank for a random one"></label><p id="ns" aria-live="polite">Connecting…</p><div id="gl"></div>
@@ -95,10 +96,10 @@ body.duo .act{width:74px;height:74px;font-size:15px}body.duo #t0b{bottom:74px;ri
  <div id="nr" hidden><div class="teams"><div><b>Red team</b><ul id="t0"></ul></div><div><b>Lime team</b><ul id="t1"></ul></div></div><p id="nw"></p>
   <div class="btns"><button id="go">Start match</button><button id="swap">Switch team</button><button id="nleave">Leave</button></div></div></div>
 <div class="ov" id="over" hidden><h2 id="ot"></h2><div class="big" id="os"></div><p id="ob"></p><div class="btns"><button id="again">Again</button><button id="home">Menu</button></div></div>
-<script src="three.min.js?v=6"></script>
-<script src="mqtt.min.js?v=6"></script>
-<script src="sim.js?v=6"></script>
-<script src="net.js?v=6"></script>
-<script src="view.js?v=6"></script>
-<script src="main.js?v=6"></script>
+<script src="three.min.js?v=7"></script>
+<script src="mqtt.min.js?v=7"></script>
+<script src="sim.js?v=7"></script>
+<script src="net.js?v=7"></script>
+<script src="view.js?v=7"></script>
+<script src="main.js?v=7"></script>
 </body></html>

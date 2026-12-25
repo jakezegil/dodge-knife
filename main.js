@@ -37,6 +37,27 @@ document.addEventListener('contextmenu',e=>e.preventDefault());document.addEvent
 document.addEventListener('touchmove',e=>{if(mode!=='menu')e.preventDefault()},{passive:false});
 function letGo(){for(const k in keys)keys[k]=0;ptr.clear();for(const n of[0,1]){stick[n]=null;$('joy'+n).hidden=true;pads[n].tx=pads[n].tz=0}}
 
+/* Turn the phone, turn your head. Only changes are used, so swiping still works, and however you hold the phone
+   when a match starts counts as looking straight ahead. iPhones ask permission, which must come from a tap. */
+let gyro=touch,gLast=null,gState='';try{const g=localStorage.getItem('dk-gyro');if(g!==null)gyro=touch&&g==='1'}catch(e){}
+const gE=new THREE.Euler,gQ=new THREE.Quaternion,gR=new THREE.Quaternion,gS=new THREE.Quaternion,gX=new THREE.Quaternion(-Math.SQRT1_2,0,0,Math.SQRT1_2),gF=new V,gU=new V,zAx=new V(0,0,1),RAD=Math.PI/180;
+function onTilt(e){
+  if(e.alpha===null||e.beta===null||e.gamma===null)return;gState='on';
+  if(!gyro||!active()||mode==='duo'){gLast=null;return}
+  const turnA=(screen.orientation?.angle??window.orientation??0);
+  gQ.setFromEuler(gE.set(e.beta*RAD,e.alpha*RAD,-e.gamma*RAD,'YXZ')).multiply(gX).multiply(gS.setFromAxisAngle(zAx,-turnA*RAD));
+  gF.set(0,0,-1).applyQuaternion(gQ);gU.set(0,1,0).applyQuaternion(gQ);
+  /* heading comes from where the back of the phone points, or from its top edge when it is held flat */
+  const yaw=Math.atan2(-(gF.x-gU.x*gF.y),-(gF.z-gU.z*gF.y)),pitch=Math.asin(clamp(gF.y,-1,1));
+  if(gLast&&gLast.a===turnA){const dy=turnTo(gLast.yaw,yaw),dp=pitch-gLast.pitch;if(Math.abs(dy)<.6&&Math.abs(dp)<.6){const p=pads[0];p.yaw+=dy;p.pitch=clamp(p.pitch+dp,-.7,.5)}}
+  gLast={yaw,pitch,a:turnA}}
+let listening=false;
+function listen(){if(listening)return;listening=true;addEventListener('deviceorientation',onTilt)}
+function armGyro(){if(!gyro)return;const D=window.DeviceOrientationEvent;if(!D){gState='none';gyroText();return}
+  if(typeof D.requestPermission==='function'){if(gState==='on')return;D.requestPermission().then(a=>{if(a==='granted')listen();else gState='denied';gyroText()}).catch(()=>{gState='denied';gyroText()})}else listen()}
+function gyroText(){const b=$('gyro');b.hidden=!touch;b.textContent='Turn phone to look: '+(!gyro?'off':gState==='denied'?'blocked':gState==='none'?'not available':'on');$('gyroHelp').hidden=!(gyro&&gState==='denied')}
+$('gyro').onclick=()=>{if(gyro&&gState==='denied'){armGyro();return}gyro=!gyro;gLast=null;try{localStorage.setItem('dk-gyro',gyro?'1':'0')}catch(e){}armGyro();gyroText()};gyroText();
+
 addEventListener('keydown',e=>{if(mode==='menu'||phase==='over'||e.metaKey||e.ctrlKey)return;
   if(e.code==='KeyP'&&!e.repeat){pauseIt();return}if(!active())return;
   if(/^(Arrow|Space|Slash|Enter)/.test(e.code))e.preventDefault();keys[e.code]=1;if(e.repeat)return;wake();const duo=mode==='duo';
@@ -52,9 +73,9 @@ function pauseIt(){if(mode==='net'||mode==='menu'||phase==='over')return;paused=
 document.addEventListener('visibilitychange',()=>{if(document.hidden){letGo();if(active())pauseIt()}});
 $('pause').onclick=e=>{mode==='net'?quit(''):pauseIt();e.target.blur()};
 $('snd').onclick=e=>{mute=!mute;wake();try{localStorage.setItem('dk-mute',mute?'1':'0')}catch(_){}hud();e.target.blur()};
-const enter=m=>{letGo();begin(m);if(m==='solo'&&fine)lock()};
+const enter=m=>{armGyro();letGo();begin(m);if(m==='solo'&&fine)lock()};
 $('solo').onclick=()=>enter('solo');$('duo').onclick=()=>enter('duo');$('again').onclick=()=>enter(mode);$('home').onclick=()=>{wave=1;demo();show()};
-$('online').onclick=openNet;$('host').onclick=hostGame;$('go').onclick=()=>{letGo();goNet();if(fine)lock()};
+$('online').onclick=()=>{armGyro();openNet()};$('host').onclick=hostGame;$('go').onclick=()=>{armGyro();letGo();goNet();if(fine)lock()};
 $('nback').onclick=()=>{nv='';note='';show()};$('nleave').onclick=()=>quit('');
 $('swap').onclick=()=>{side=1-side;say({sd:side});render()};$('nick').value=nick;
 $('gfx').onclick=()=>{fastG=!fastG;try{localStorage.setItem('dk-fast',fastG?'1':'0');localStorage.removeItem('dk-level')}catch(_){}setDetail()};
