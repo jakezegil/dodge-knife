@@ -11,4 +11,4 @@ Play: https://jakezegil.github.io/dodge-knife/
 
 Uses [three.js](https://threejs.org) r158 and [MQTT.js](https://github.com/mqttjs/MQTT.js) 5.10.1, both MIT. No build step.
 
-Online matches go through a free public message relay (`broker.emqx.io`) that is meant for testing. Anyone can read its messages, so don't use real names. To use another relay, change `RELAY` in `net.js`.
+Online matches go through two free public message relays (`broker.emqx.io` and `mqtt.eclipseprojects.io`) that are meant for testing. Anyone can read their messages, so don't use real names. To use your own relay, change `RELAYS` in `net.js`.

@@ -2,38 +2,42 @@
 /* Online play. The host runs step() and streams snapshots. Everyone else moves their own jello, shows their
    own throws at once, and decides their own hits and catches, so lag never costs you a dodge.
    Players talk through a public MQTT relay, so they never see each other's IP address. Anyone can read or
-   send on these topics: treat every message as untrusted. To use another relay, change RELAY. */
-const RELAY=window.DK_RELAY||'wss://broker.emqx.io:8084/mqtt',BASE='dodge-knife-jello/v2/',SEND_MS=50;
+   send on these topics: treat every message as untrusted.
+   Every message goes to all RELAYS and the first copy to arrive wins, so one slow, blocked or broken relay
+   doesn't stop a match. To use your own relay, replace the list. */
+const RELAYS=window.DK_RELAY?[].concat(window.DK_RELAY):['wss://broker.emqx.io:8084/mqtt','wss://mqtt.eclipseprojects.io/mqtt'],BASE='dodge-knife-jello/v2/',SEND_MS=50;
 function relayRoom(){return new Promise((ok,no)=>{
   if(!window.mqtt)return no(Error('no mqtt'));
   const id='j'+Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join('');
-  const LIVE=['s','th','cl','x','y','a','j','c'],txt=new TextDecoder(),P=new Map(),hs=[];let me={},game='',list=[],busy=false,timer=0,last=0,slimWas='{}',ping=0;
+  const LIVE=['s','th','cl','x','y','a','j','c'],txt=new TextDecoder(),P=new Map(),hs=[];let me={},game='',list=[],busy=false,timer=0,last=0,slimWas='{}',ping=0,pinged=0,count=0;const subs=new Set([BASE+'lobby',BASE+'p/'+id]),seen=new Map();
   const slimOf=()=>{const o={};for(const k in me)if(!LIVE.includes(k))o[k]=me[k];return o};
   const fire=()=>{list=[...P.values()];if(!busy){busy=true;queueMicrotask(()=>{busy=false;for(const h of hs)h()})}};
   const put=(peer,presence)=>{P.set(peer,{peer,sameTab:peer===id,presence,at:Date.now()});fire()};
-  const c=mqtt.connect(RELAY,{clientId:id,clean:true,keepalive:20,reconnectPeriod:2000,connectTimeout:9000,will:{topic:BASE+'lobby',payload:JSON.stringify({i:id,bye:1}),qos:0,retain:false}});
-  const send=(t,o)=>{if(c.connected)c.publish(BASE+t,JSON.stringify(o))};
+  const cs=RELAYS.map(u=>mqtt.connect(u,{clientId:id,clean:true,resubscribe:false,keepalive:20,reconnectPeriod:3000,connectTimeout:9000}));
+  const send=(t,o)=>{const s=JSON.stringify({...o,n:++count});for(const c of cs)if(c.connected)c.publish(BASE+t,s)};
+  const sub=(t,on)=>{on?subs.add(t):subs.delete(t);for(const c of cs)if(c.connected)on?c.subscribe(t):c.unsubscribe(t)};
   const beat=hi=>send('lobby',{i:id,p:slimOf(),...(hi?{hi:1}:{})});
   const full=()=>{clearTimeout(timer);timer=0;last=performance.now();if(game)send('g/'+game,{i:id,p:me})};
-  c.on('message',(t,b)=>{if(b.length>6000)return;let m;try{m=JSON.parse(txt.decode(b))}catch(e){return}if(!m)return;
-    if(t===BASE+'p/'+id){const d=performance.now()-m.t;if(d>0&&d<9999)ping=ping?ping*.7+d*.3:d;return}
-    if(!/^j[0-9a-f]{16}$/.test(m.i)||m.i===id)return;
+  const got=(t,b)=>{if(b.length>6000)return;let m;try{m=JSON.parse(txt.decode(b))}catch(e){return}if(!m)return;
+    if(t===BASE+'p/'+id){if(!(m.t>pinged))return;pinged=m.t;const d=performance.now()-m.t;if(d>0&&d<9999)ping=ping?ping*.7+d*.3:d;return}
+    if(!/^j[0-9a-f]{16}$/.test(m.i)||m.i===id||!Number.isFinite(m.n))return;
+    const key=m.i+(t===BASE+'lobby'?'l':'g');if(m.n<=(seen.get(key)||0))return;if(seen.size>2000)seen.clear();seen.set(key,m.n);
     if(m.bye){if(P.delete(m.i))fire();return}
     if(!m.p||typeof m.p!=='object'||Array.isArray(m.p)||(!P.has(m.i)&&P.size>400))return;
-    put(m.i,t===BASE+'lobby'?{...P.get(m.i)?.presence,...m.p}:m.p);if(m.hi)setTimeout(beat,Math.random()*400)});
-  let up=false;const late=setTimeout(()=>{if(!up){c.end(true);no(Error('timeout'))}},12000);
-  c.on('connect',()=>{c.subscribe([BASE+'lobby',BASE+'p/'+id],()=>{beat(true);if(up)return;up=true;clearTimeout(late);put(id,{});
+    put(m.i,t===BASE+'lobby'?{...P.get(m.i)?.presence,...m.p}:m.p);if(m.hi)setTimeout(beat,Math.random()*400)};
+  let up=false;const late=setTimeout(()=>{if(!up){for(const c of cs)c.end(true);no(Error('timeout'))}},12000);
+  for(const c of cs){c.on('message',got);c.on('error',()=>{});c.on('connect',()=>c.subscribe([...subs],()=>{beat(true);if(up)return;up=true;clearTimeout(late);put(id,{});
     setInterval(()=>{beat();const cut=Date.now()-9000;let gone=false;for(const[k,p]of P)if(k!==id&&p.at<cut){P.delete(k);gone=true}if(gone)fire()},2500);
     setInterval(()=>{if(game)send('p/'+id,{t:performance.now()})},1500);
     addEventListener('pagehide',()=>send('lobby',{i:id,bye:1}));
     ok({peers:()=>list,ping:()=>Math.round(ping),onPeers(h){hs.push(h);fire()},presence(o,now){
       me={...me};for(const k in o)o[k]===null?delete me[k]:me[k]=o[k];
       const g=me.role==='host'?id:me.role==='in'?me.h:'';
-      if(g!==game){if(game){send('g/'+game,{i:id,p:me});c.unsubscribe(BASE+'g/'+game)}game=g;if(g)c.subscribe(BASE+'g/'+g)}
+      if(g!==game){if(game){send('g/'+game,{i:id,p:me});sub(BASE+'g/'+game,false)}game=g;if(g)sub(BASE+'g/'+g,true)}
       P.set(id,{peer:id,sameTab:true,presence:me,at:Date.now()});list=[...P.values()];
       const s=JSON.stringify(slimOf()),changed=s!==slimWas;slimWas=s;if(changed){beat();fire()}
       if(!game)return;const w=changed||now?0:SEND_MS-4-(performance.now()-last);
-      if(w<=0)full();else if(!timer)timer=setTimeout(full,w)}})})})})}
+      if(w<=0)full();else if(!timer)timer=setTimeout(full,w)}})}))}})}
 
 let nv='',room=null,roomDead=false,role='',hostPeer='',side=0,note='',nick='',lastPub=0,E=[],es=0,seenEv=-1,myJ=0,urgent=false;
 let th=[],cl=[],sq=0,claimed=new Set(),lastK=new Map(),done=new Map(),alive=new Map(),hostSeen=0,snapAt=0,lastSnap=null,sig='';
