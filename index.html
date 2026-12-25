@@ -1,7 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Dodge Knife</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#122a78"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Dodge Knife">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preload" as="image" crossorigin href="hall.jpg?v=5"><link rel="preload" as="image" crossorigin href="wood-color.jpg?v=5">
 <meta name="description" content="First-person dodgeball, except it's knives. Everyone is jello. Play free, no account needed.">
 <meta property="og:title" content="Dodge Knife">
 <meta property="og:description" content="First-person dodgeball, except it's knives. Everyone is jello.">
@@ -9,7 +12,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chango&family=Rubik:wght@500;700&display=swap">
 <style>
-:root{color-scheme:dark;--blue:#2352cf;--deep:#122a78;--red:#ff2f56;--yolk:#ffd83d}
+:root{--sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);color-scheme:dark;--blue:#2352cf;--deep:#122a78;--red:#ff2f56;--yolk:#ffd83d}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--deep);color:#fff;font:500 16px/1.45 Rubik,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;position:fixed;inset:0}
@@ -18,30 +21,33 @@ button{font:700 17px/1 Rubik,system-ui,sans-serif;color:inherit;border:0;cursor:
 button:focus-visible{outline:4px solid var(--yolk);outline-offset:3px}
 [hidden]{display:none!important}
 #c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
-#hud{position:fixed;inset:10px 12px auto;display:flex;gap:8px;align-items:flex-start;pointer-events:none;text-shadow:0 2px 0 var(--deep),0 0 10px #000c}
+#hud{position:fixed;inset:calc(10px + var(--sat)) calc(12px + var(--sar)) auto calc(14px + var(--sal));display:flex;gap:8px;align-items:flex-start;pointer-events:none;text-shadow:0 2px 0 var(--deep),0 0 10px #000c}
 #hud b{font:400 22px/1 Chango,"Arial Black",sans-serif}
 #hud span{margin-right:auto;font-size:14px;line-height:1.25}#hud i{font-style:normal}
-#hud button{pointer-events:auto;height:44px;padding:0 14px;border-radius:22px;background:var(--deep);font-size:14px}
-#map{position:fixed;top:62px;right:12px;width:72px;height:98px;border-radius:10px;opacity:.85;pointer-events:none}
+#hud button{pointer-events:auto;width:46px;height:46px;padding:0;border-radius:50%;background:#0b1c5ab8;display:grid;place-items:center;flex:none}#hud svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#snd.off .on,#snd:not(.off) .mute,#pause svg{display:none}#pause[data-i=hold] .hold,#pause[data-i=play] .play,#pause[data-i=leave] .leave{display:block}
+#map{position:fixed;top:calc(66px + var(--sat));right:calc(12px + var(--sar));width:72px;height:98px;border-radius:10px;opacity:.85;pointer-events:none}
 .view{position:fixed;left:0;right:0;pointer-events:none;overflow:hidden}
 .view::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,#0000 65%,#0005 120%)}
 .cross{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;border:3px solid #fff;opacity:.9}
 .cross::after{content:"";position:absolute;inset:8px;border-radius:50%;background:#fff}
 .ring{position:absolute;left:50%;top:50%;width:80px;height:80px;margin:-40px;border-radius:50%;border:6px solid #fff;opacity:0;will-change:transform,opacity}
 .ring.now{border-color:var(--yolk)}
+.hm{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;opacity:0}.hm svg{width:100%;height:100%;stroke:#fff;stroke-width:7;stroke-linecap:round;filter:drop-shadow(0 0 3px #000)}.hm.ko{width:92px;height:92px;margin:-46px}.hm.ko svg{stroke:#ff2f56}
+.dir{position:absolute;left:50%;top:50%;width:230px;height:230px;margin:-115px;border-radius:50%;opacity:0;border:12px solid #0000;border-top-color:#ff2f56;filter:drop-shadow(0 0 5px #000a)}
 .ouch{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at 50% 45%,#ff2f5600 35%,#ff2f56d0 100%);transition:opacity .5s}
 .ouch.on{opacity:1;transition:none}
 .goo{position:absolute;left:-10%;right:-10%;bottom:-26px;height:70px;border-radius:50% 50% 0 0;opacity:.3;filter:blur(7px);will-change:transform}
-.st{position:absolute;left:14px;bottom:16px;display:grid;gap:7px}.st div{display:flex;gap:5px}
+.st{position:absolute;left:calc(16px + var(--sal));bottom:calc(18px + var(--sab));display:grid;gap:7px}.st div{display:flex;gap:5px}
 .st u{width:18px;height:18px;border-radius:5px 5px 3px 3px;background:var(--red);box-shadow:inset 3px 3px 0 #ffffff80}.st u.off{background:#0b1c5a;box-shadow:none}
 .st s{width:9px;height:32px;border-radius:7px 1px 0 0;background:linear-gradient(#eef4ff 0 62%,#2a1420 62%)}
-.act{position:fixed;border-radius:50%;touch-action:none;color:#fff;background:var(--red);box-shadow:0 6px 0 #a00c2c;width:92px;height:92px}
+.act{position:fixed;border-radius:50%;touch-action:none;color:#fff;background:var(--red);box-shadow:0 6px 0 #a00c2c;width:100px;height:100px;opacity:.94}
 .act:active{transform:translateY(5px);box-shadow:0 1px 0 #0006}
 .act.ca{background:var(--yolk);color:#3a2500;box-shadow:0 6px 0 #b98a00;width:80px;height:80px}.act.cool{opacity:.45}
-#t0b{right:16px;bottom:104px}#c0{right:104px;bottom:26px}
-#t1b{left:12px;top:74px;rotate:180deg}#c1{left:98px;top:12px;rotate:180deg}
+#t0b{right:calc(18px + var(--sar));bottom:calc(112px + var(--sab))}#c0{right:calc(108px + var(--sar));bottom:calc(30px + var(--sab))}
+#t1b{left:12px;top:calc(74px + var(--sat));rotate:180deg}#c1{left:98px;top:calc(12px + var(--sat));rotate:180deg}
 body.duo #hud{inset:calc(50% - 22px) 12px auto;align-items:center}body.duo #hud b{font-size:17px}body.duo #hud span{font-size:13px;line-height:1.15}body.duo #ban{inset:calc(50% + 34px) 16px auto}body.duo #ban .big{font-size:28px}body.duo #ban p{font-size:15px;margin-top:4px}
-body.duo .act{width:74px;height:74px;font-size:15px}body.duo #t0b{bottom:74px;right:12px}body.duo #c0{bottom:12px;right:92px}
+body.duo .act{width:74px;height:74px;font-size:15px}body.duo #t0b{bottom:calc(74px + var(--sab));right:12px}body.duo #c0{bottom:calc(12px + var(--sab));right:92px}
 #joy0,#joy1{position:fixed;width:112px;height:112px;margin:-56px;border-radius:50%;border:4px solid #ffffff80;pointer-events:none;left:0;top:0}
 #joy0 i,#joy1 i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#ffffffb0}
 @media(hover:hover) and (pointer:fine){.act{display:none}}
@@ -49,13 +55,16 @@ body.duo .act{width:74px;height:74px;font-size:15px}body.duo #t0b{bottom:74px;ri
 #ban{position:fixed;inset:20% 16px auto;text-align:center;pointer-events:none;text-shadow:0 3px 0 var(--deep),0 0 14px #000c,0 0 30px #000a}
 #ban .big{font-size:clamp(30px,8vw,52px)}#ban p{margin:8px auto 0;font-weight:700;font-size:18px;max-width:22em}
 #ban.go{animation:pop .45s cubic-bezier(.2,2.2,.5,1)}@keyframes pop{from{transform:scale(.3,1.7)}}
-.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 18px 24px;overflow:auto}
-#menu{justify-content:space-between;background:linear-gradient(#122a78e8 0 18%,#122a7800 40% 48%,#122a78f0 72%)}
+.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(22px + var(--sat)) calc(18px + var(--sar)) calc(20px + var(--sab)) calc(18px + var(--sal));overflow:auto}
+#menu{justify-content:space-between;background:linear-gradient(#0d1f63e0,#0d1f6300 36% 52%,#0d1f63f2 84%)}
+.dock{width:min(100%,430px);display:grid;gap:10px}.dock>button,.two button{min-height:58px;border-radius:18px;background:#fff;color:var(--deep);box-shadow:0 5px 0 #9fb2ea}.dock>#solo{min-height:66px;font-size:21px;background:var(--red);color:#fff;box-shadow:0 6px 0 #a00c2c}.dock button:active{transform:translateY(4px);box-shadow:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}details{background:#0b1c5ad9;border-radius:18px;text-align:left}summary{min-height:46px;display:grid;place-items:center;font-weight:700;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+#fullHint{font-size:14px;color:#cdd8ff;margin:0 auto}
 #menu h1{font-size:clamp(44px,14vw,92px);text-shadow:0 5px 0 var(--red);margin-top:10px;animation:jig 2.4s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes jig{0%,60%,100%{transform:none}10%{transform:scale(1.05,.9) skewX(-5deg)}22%{transform:scale(.96,1.07) skewX(5deg)}34%{transform:scale(1.02,.97) skewX(-3deg)}46%{transform:skewX(1.5deg)}}
 .ov p{margin:8px 0 0;max-width:30em}
-.how{list-style:none;margin:0 0 16px;padding:0;text-align:left;font-size:15px;display:grid;gap:3px}.how b{color:var(--yolk)}
-.opts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}.opts button{min-height:44px;padding:0 16px;border-radius:22px;background:#0b1c5a;font-size:14px}
+.how{list-style:none;margin:0;padding:0 16px 14px;text-align:left;font-size:15px;display:grid;gap:3px}.how b{color:var(--yolk)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.opts button{flex:1 1 auto;min-height:46px;padding:0 12px;border-radius:22px;background:#0b1c5a;font-size:14px}
 #gyroHelp{font-size:14px;color:var(--yolk)}
 .btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 .btns button{min-height:54px;padding:0 24px;border-radius:27px;background:var(--red);box-shadow:0 6px 0 #a00c2c}
@@ -67,39 +76,57 @@ body.duo .act{width:74px;height:74px;font-size:15px}body.duo #t0b{bottom:74px;ri
 #gl{display:grid;gap:10px}#gl button{min-height:52px;border-radius:14px;background:var(--yolk);color:#3a2500;padding:8px 14px;overflow-wrap:anywhere}#net button:disabled{opacity:.45}
 #nn{color:var(--yolk);font-weight:700}.teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:left}
 .teams div{border-radius:16px;padding:12px 14px;background:#c4173c;min-height:110px}.teams div+div{background:#3f7a05}.teams ul{list-style:none;margin:6px 0 0;padding:0;overflow-wrap:anywhere}
-#over{justify-content:center;gap:14px;background:#122a78e0}#over h2{font-size:clamp(36px,11vw,64px)}#over .big{font-size:56px;color:var(--yolk)}#over .btns{margin-top:14px}
-@media(max-height:520px){#menu{background:#122a78c0}#menu h1{font-size:44px;margin:0}.how{font-size:14px;margin-bottom:10px}}
+#stats{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:66px 12px 12px;pointer-events:none}
+#next{pointer-events:auto;min-height:52px;padding:0 26px;border-radius:26px;background:var(--red);box-shadow:0 6px 0 #a00c2c}
+.ov .card{width:min(100%,440px)!important}.card:empty{display:none}.card{width:min(94vw,440px);background:#0d1f63f0;border-radius:20px;padding:16px;text-align:center}
+.card h3{font:400 26px/1.1 Chango,"Arial Black",sans-serif;margin:0}.card p{margin:6px auto 0}.card .sub{font-size:15px;color:#cdd8ff}.card .award{color:var(--yolk);font-weight:700;margin-top:12px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}.tiles div{background:#1d3a9e;border-radius:12px;padding:10px 4px;display:grid;align-content:start;gap:4px}
+.tiles b{font-size:20px;line-height:1.1}.tiles span{font-size:13px;line-height:1.15;color:#cdd8ff}
+.card table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0 4px;margin-top:10px;font-size:15px;font-variant-numeric:tabular-nums}.card th{font-size:13px;font-weight:500;color:#cdd8ff;padding:0}.card th:first-child{width:34%}
+.card td{padding:7px 0;font-weight:700;white-space:nowrap}.card th:first-child,.card td:first-child{text-align:left;padding-left:9px;overflow:hidden;text-overflow:ellipsis}.card tr.red td{background:#a3142f}.card tr.lime td{background:#376b06}.card tr.me td{color:var(--yolk)}.card td:first-child{border-radius:9px 0 0 9px}.card td:last-child{border-radius:0 9px 9px 0}
+@media(max-width:340px){.card{padding:12px 8px}.card table{font-size:14px}.card th{font-size:12px}.tiles b{font-size:17px}}
+@media(max-height:520px){.card{padding:10px 14px;width:min(80vw,620px)}.tiles{grid-template-columns:repeat(8,minmax(0,1fr))}#stats{gap:8px;padding-top:10px}}
+#over{justify-content:safe center;gap:14px;background:#122a78e0}#over h2{font-size:clamp(36px,11vw,64px)}#over .big{font-size:56px;color:var(--yolk)}#over .btns{margin-top:14px}
+@media(max-height:520px){#menu{flex-direction:row;gap:28px;align-items:center;background:#0d1f6399}#menu>div{flex:1 1 0}#menu h1{font-size:clamp(38px,8vw,64px);margin:0}.dock>#solo,.dock>button,.two button{min-height:50px}.how{font-size:14px}#map{top:calc(64px + var(--sat))}.act{width:88px;height:88px}#t0b{bottom:calc(92px + var(--sab))}#c0{bottom:calc(18px + var(--sab))}#ban{inset:12% 16px auto}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <canvas id="c" aria-label="Dodge Knife game view"></canvas>
-<div class="view" id="v0" hidden><div class="goo"></div><div class="ouch"></div><div class="ring"></div><div class="cross"></div><div class="st"></div></div>
-<div class="view" id="v1" hidden><div class="goo"></div><div class="ouch"></div><div class="ring"></div><div class="cross"></div><div class="st"></div></div>
+<div class="view" id="v0" hidden><div class="goo"></div><div class="ouch"></div><div class="ring"></div><div class="cross"></div><div class="dir"></div><div class="hm"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 10l13 13M54 10L41 23M10 54l13-13M54 54L41 41"/></svg></div><div class="st"></div></div>
+<div class="view" id="v1" hidden><div class="goo"></div><div class="ouch"></div><div class="ring"></div><div class="cross"></div><div class="dir"></div><div class="hm"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 10l13 13M54 10L41 23M10 54l13-13M54 54L41 41"/></svg></div><div class="st"></div></div>
 <div id="pops"></div><canvas id="map" width="144" height="196" hidden></canvas>
 <div id="joy0" hidden><i></i></div><div id="joy1" hidden><i></i></div>
-<div id="hud" hidden><span><b id="score">0</b><br><i id="wave"></i><br><i id="ping"></i></span><button id="snd">Sound on</button><button id="pause">Pause</button></div>
+<div id="hud" hidden><span><b id="score">0</b><br><i id="wave"></i><br><i id="ping"></i></span><button id="snd" aria-label="Turn sound off"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="on" d="M15.5 9a4.5 4.5 0 010 6M18.3 6.5a8 8 0 010 11"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button><button id="pause" data-i="hold" aria-label="Pause"><svg class="hold" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12"/></svg><svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5l10.5 6.5L8 18.5z"/></svg><svg class="leave" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>
 <button class="act" id="t0b" hidden>Throw</button><button class="act ca" id="c0" hidden>Catch</button>
 <button class="act" id="t1b" hidden>Throw</button><button class="act ca" id="c1" hidden>Catch</button>
 <div id="ban" aria-live="polite"><div class="big"></div><p></p></div>
 <div class="ov" id="menu">
  <div><h1>Dodge Knife</h1><p>It's dodgeball, except it's knives. You are jello.</p></div>
- <div><ul class="how">
-  <li><b>Move</b> with your left thumb (or WASD)</li>
-  <li><b>Look</b> by turning your phone, or swiping (or the mouse)</li>
-  <li><b>Throw</b> with the red button (or click)</li>
-  <li><b>Catch</b> when the ring turns yellow (or right-click, or C)</li>
-  <li><b>Get stabbed</b> and you keep the knife</li></ul>
-  <div class="btns"><button id="solo">Play solo</button><button id="online">Play online</button><button id="duo">Split screen</button></div><div class="opts"><button id="gyro" hidden>Turn phone to look: on</button><button id="gfx">Graphics: realistic</button></div><p id="gyroHelp" hidden>Your browser blocked motion access. Close this tab, open the game again, and tap Allow when it asks.</p></div>
+ <div class="dock">
+  <details id="how"><summary>How to play</summary><ul class="how">
+   <li><b>Move</b> with your left thumb (or WASD)</li>
+   <li><b>Look</b> by turning your phone or swiping (or the mouse)</li>
+   <li><b>Throw</b> with the red button (or click)</li>
+   <li><b>Catch</b> when the ring turns yellow (or right-click)</li>
+   <li><b>Get stabbed</b> and you keep the knife</li></ul></details>
+  <button id="solo">Play solo</button>
+  <div class="two"><button id="online">Play online</button><button id="duo">Split screen</button></div>
+  <div class="opts"><button id="gyro" hidden>Turn phone to look: on</button><button id="gfx">Graphics: realistic</button></div>
+  <p id="gyroHelp" hidden>Your browser blocked motion access. Close this tab, open the game again, and tap Allow when it asks.</p>
+  <p id="fullHint" hidden>For full screen, tap Share, then Add to Home Screen.</p>
+ </div>
 </div>
 <div class="ov" id="net" hidden><h2>Play online</h2><p id="nn" hidden></p>
  <div id="nl"><p>No account needed. Anyone on this page can see and join open games.</p><label>Your jello name<input id="nick" maxlength="12" autocomplete="off" placeholder="Leave blank for a random one"></label><p id="ns" aria-live="polite">Connecting…</p><div id="gl"></div>
   <div class="btns"><button id="host" disabled>Host a game</button><button id="nback">Back</button></div></div>
- <div id="nr" hidden><div class="teams"><div><b>Red team</b><ul id="t0"></ul></div><div><b>Lime team</b><ul id="t1"></ul></div></div><p id="nw"></p>
+ <div id="nr" hidden><div class="teams"><div><b>Red team</b><ul id="t0"></ul></div><div><b>Lime team</b><ul id="t1"></ul></div></div><div class="card" id="ncard"></div><p id="nw"></p>
   <div class="btns"><button id="go">Start match</button><button id="swap">Switch team</button><button id="nleave">Leave</button></div></div></div>
-<div class="ov" id="over" hidden><h2 id="ot"></h2><div class="big" id="os"></div><p id="ob"></p><div class="btns"><button id="again">Again</button><button id="home">Menu</button></div></div>
-<script src="three.min.js?v=7"></script>
-<script src="mqtt.min.js?v=7"></script>
-<script src="sim.js?v=7"></script>
-<script src="net.js?v=7"></script>
-<script src="view.js?v=7"></script>
-<script src="main.js?v=7"></script>
+<div id="stats" hidden><div class="card" id="card"></div><button id="next">Next wave</button></div>
+<div class="ov" id="over" hidden><h2 id="ot"></h2><div class="big" id="os"></div><p id="ob"></p><div class="card" id="ocard"></div><div class="btns"><button id="again">Again</button><button id="home">Menu</button></div></div>
+<script defer src="three.min.js?v=9"></script>
+<script defer src="mqtt.min.js?v=9"></script>
+<script defer src="sim.js?v=9"></script>
+<script defer src="stats.js?v=9"></script>
+<script defer src="net.js?v=9"></script>
+<script defer src="view.js?v=9"></script>
+<script defer src="main.js?v=9"></script>
 </body></html>

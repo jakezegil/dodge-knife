@@ -52,10 +52,10 @@ function crew(h){return peers().filter(p=>p.peer===h||(p.presence.role==='in'&&p
 const teamSize=(h,s)=>crew(h).filter(p=>(p.presence.sd|0)===s).length;
 async function connect(){try{room=await relayRoom();room.onPeers(onPeers)}catch(e){roomDead=true}render()}
 function openNet(){wake();nv='list';note='';show();render()}
-function quit(msg){role='';hostPeer='';th=[];cl=[];nv='list';note=msg;document.exitPointerLock?.();say({role:'idle',h:null,s:null,gp:null,x:null,y:null,a:null,j:null,c:null,th:null,cl:null});
+function quit(msg){role='';hostPeer='';th=[];cl=[];nv='list';note=msg;document.exitPointerLock?.();say({role:'idle',h:null,s:null,gp:null,fc:null,x:null,y:null,a:null,j:null,c:null,th:null,cl:null});
   if(mode==='net'){wave=1;hush();demo()}show();render()}
-function hostGame(){if(!room)return;saveNick();role='host';hostPeer=mine();side=0;note='';nv='room';say({role:'host',gp:'wait',sd:0,n:nick,s:null});show();render()}
-function joinGame(h){if(!room)return;saveNick();role='in';hostPeer=h;side=teamSize(h,0)<=teamSize(h,1)?0:1;note='';nv='room';lastSnap=null;hostSeen=performance.now();
+function hostGame(){if(!room)return;$('ncard').replaceChildren();saveNick();role='host';hostPeer=mine();side=0;note='';nv='room';say({role:'host',gp:'wait',sd:0,n:nick,s:null,fc:null});show();render()}
+function joinGame(h){if(!room)return;$('ncard').replaceChildren();saveNick();role='in';hostPeer=h;side=teamSize(h,0)<=teamSize(h,1)?0:1;note='';nv='room';lastSnap=null;hostSeen=performance.now();
   th=[];cl=[];say({role:'in',h,sd:side,n:nick,th:null,cl:null});show();render()}
 function saveNick(){nick=str($('nick').value.trim(),12)||pick(NAMES).slice(0,12);$('nick').value=nick;try{localStorage.setItem('dk-name',nick)}catch(e){}}
 function startNet(){
@@ -64,10 +64,10 @@ function startNet(){
   for(const p of all){const own=p.peer===me,j=place(own?side:(p.presence.sd?1:0),{name:own?nick:nameOf(p),human:own?1:3,peer:p.peer,remote:!own});j.nx=j.x;j.ny=j.y;
     if(!done.has(p.peer))done.set(p.peer,Math.max(0,...[...arr(p.presence.th),...arr(p.presence.cl)].map(a=>+a?.[0]||0)))}
   for(const s of[0,1])while(n[s]<size)place(s,{name:pick(NAMES)+' (bot)',skill:.45});
-  floorK(0,1+size);floorK(1,1+size);banner('Round '+wave,mod.n+'. '+mod.d,2.4);hud()}
-function goNet(){if(role!=='host')return;wake();mode='net';wave=1;wins=[0,0];paused=false;done.clear();alive.clear();E=[];nv='game';startNet();say({gp:'play'});show()}
+  floorK(0,1+size);floorK(1,1+size);newRound();banner('Round '+wave,mod.n+'. '+mod.d,2.4);hud()}
+function goNet(){if(role!=='host')return;wake();mode='net';wave=1;wins=[0,0];paused=false;done.clear();alive.clear();E=[];nv='game';newGame();startNet();say({gp:'play',fc:null});show()}
 function leaveMatch(){nv='room';wave=1;document.exitPointerLock?.();hush();demo();show();render()}
-function endNet(){const w=wins[0]>wins[1]?0:1;note=`${TEAM[w]} won ${wins[w]} to ${wins[1-w]}. The losers are now dessert.`;say({gp:'wait',s:null,r:note});leaveMatch()}
+function endNet(){const w=wins[0]>wins[1]?0:1;note=`${TEAM[w]} won ${wins[w]} to ${wins[1-w]}. The losers are now dessert.`;const c=card('','The whole match',true);say({gp:'wait',s:null,r:note,fc:packCard(c)});leaveMatch();drawCard($('ncard'),c,mine())}
 /* glide a jello toward where its player last said it was, guessing ahead a little */
 function moved(j,x,y,a){const now=performance.now(),dt=(now-(j.nt||now-1e6))/1000;if(dt>.015){j.gx=dt<.4?clamp((x-j.nx)/dt,-320,320):0;j.gy=dt<.4?clamp((y-j.ny)/dt,-320,320):0;j.nt=now}j.nx=x;j.ny=y;j.ya=a}
 function follow(j,dt){const age=Math.min(.12,(performance.now()-(j.nt||0))/1000),e=1-Math.exp(-dt*16),x0=j.x,y0=j.y;
@@ -80,18 +80,19 @@ function pubHost(){
     K:K.map(k=>k.st==='fly'?[k.id,r(k.x),r(k.y),k.z,1+(k.spoon?2:0)+(k.side?4:0),r(k.vx),r(k.vy),k.seq||0,k.seq?k.own.id:0]:[k.id,r(k.x),r(k.y),k.z,0]),
     R:rain.map(q=>[r(q.x),r(q.y),r(q.t*100)]),E:[]};
   let room4=4400-JSON.stringify(s).length;for(let i=E.length-1;i>=0;i--){const e=[E[i][0],...E[i][2].map(v=>typeof v==='number'?r(v*10)/10:v)];room4-=JSON.stringify(e).length;if(room4<0)break;s.E.unshift(e)}
+  if(phase==='between'&&shown)s.S=packCard(shown);
   say({s},urgent);urgent=false}
 function readPlayers(){for(const p of peers()){if(p.sameTab||p.presence.h!==hostPeer||p.presence.role!=='in')continue;
   if(p.read===true)continue;p.read=true;alive.set(p.peer,performance.now());const q=p.presence,j=J.find(j=>j.peer===p.peer),d=done.get(p.peer)||0;let m=d;
   if(j&&q.j===j.id){moved(j,num(q.x,j.r,W-j.r),num(q.y,lo(j.side),hi(j.side)),num(q.a,-1e4,1e4));if(q.c)j.ct=Math.max(j.ct,.1)}
   for(const c of arr(q.cl)){if(!Array.isArray(c)||!(c[0]>d))continue;m=Math.max(m,c[0]);if(!j||c[3]!==j.id||j.dead)continue;
-    const k=lastK.get(c[2]);if(!k||k.hit||k.clang||phase!=='play')continue;k.hit=1;k.gone=1;urgent=true;
-    if(c[1]==='c')caught(j,k);else if(k.was){sfx.bonk();pop(j.x,j.y,'BONK','#fff',26)}else hurt(j,k)}
+    const k=lastK.get(c[2]);if(!k||k.hit||k.clang||phase!=='play')continue;k.hit=1;k.gone=1;urgent=true;if(k.dg?.delete(j))tally(j,'d',-1);
+    if(c[1]==='c')caught(j,k);else if(k.was){tally(k.own,'h');mark(k.own,false);sfx.bonk();pop(j.x,j.y,'BONK','#fff',26)}else hurt(j,k)}
   for(const c of arr(q.th)){if(!Array.isArray(c)||!(c[0]>d))continue;m=Math.max(m,c[0]);
     if(j&&!j.dead&&c[4]===j.id){toss(j,num(c[1],-1e4,1e4),{x:num(c[2],j.x-60,j.x+60),y:num(c[3],j.y-60,j.y+60),seq:c[0]});urgent=true}}
   done.set(p.peer,m)}}
 function readHost(){const h=peers().find(p=>p.peer===hostPeer&&p.presence.role==='host');if(!h)return;if(h.read!==true){h.read=true;hostSeen=performance.now()}
-  const q=h.presence;if(q.gp==='wait'&&mode==='net'){note=str(q.r,90);leaveMatch();return}
+  const q=h.presence;if(q.gp==='wait'&&mode==='net'){note=str(q.r,90);leaveMatch();drawCard($('ncard'),readCard(q.fc),mine());return}
   if(q.gp!=='play'||!q.s||q.s===lastSnap)return;const first=!lastSnap||mode!=='net';lastSnap=q.s;snapAt=performance.now();
   if(first){mode='net';clear();paused=false;nv='game';myJ=0;claimed.clear();seenEv=Math.max(0,...arr(q.s.E).map(e=>+e?.[0]||0));phase='play'}
   try{apply(q.s)}catch(e){}if(first){show();banner('Round '+wave,mod.n+'. '+mod.d,2)}}
@@ -102,7 +103,7 @@ function apply(s){
     if(!j){j=jello(a[7]?1:0,{id:a[0],x,y,human:own?1:a[11]?3:0,remote:!own,peer:a[11],name:str(a[12],24),col:CK[a[6]]||'red',ammo,hp});J.pop();j.r=num(a[8],10,90);j.nx=x;j.ny=y;
       if(own){side=j.side;myJ=j.id;$('c0').classList.remove('cool')}}
     if(own&&ammo>j.ammo&&hp===j.hp){sfx.grab();j.sv+=2;pop(j.x,j.y,'+1 knife','#fff',14)}
-    if(hp<j.hp){j.sv-=7;j.lv+=rnd(-120,120);j.kick=1}
+    if(hp<j.hp){j.flash=1;j.sv-=7;j.lv+=rnd(-120,120);j.kick=1}
     if(!own){moved(j,x,y,num(a[13],-1e4,1e4));j.ct=a[9]&1?.15:0;j.inv=a[9]&2?.15:0;j.wind=a[9]&4?.1:0;if(ammo<j.ammo)j.swing=1}
     j.hp=hp;j.max=clamp(a[4]|0,1,12);j.ammo=ammo;
     while(j.stuck.length<Math.min(a[10]|0,9))j.stuck.push(stab());return j});
@@ -112,13 +113,14 @@ function apply(s){
     if(!k||k.st!==st)k={id:a[0],x,y,t:0,st};
     const far=Math.hypot(k.x-x,k.y-y)>(k.ghost?260:70),e=k.ghost?.04:.2;k.x=far?x:k.x+(x-k.x)*e;k.y=far?y:k.y+(y-k.y)*e;
     k.z=num(a[3],.5,3);k.spoon=!!(f&2);k.side=f&4?1:0;k.vx=st==='fly'?num(a[5],-1500,1500):0;k.vy=st==='fly'?num(a[6],-1500,1500):0;return k});
+  if(s.S&&phase==='between'){const k=JSON.stringify(s.S);if(!shown||shown.key!==k){const c=readCard(s.S);if(c){c.key=k;showCard(c,me)}}}else if(shown)hideCard();
   K=[...next,...[...ghosts.values()].filter(k=>k.t<1.2)];
   rain=arr(s.R).slice(0,20).map(a=>({x:num(a[0],0,W),y:num(a[1],0,H0),t:num(a[2],0,115)/100}));
   for(const e of arr(s.E)){if(!(e[0]>seenEv))continue;seenEv=e[0];const[,t,a,b,c,d,f]=e;
     if(t==='s'&&Object.hasOwn(sfx,a))sfx[a]();else if(t==='p')pop(num(a,0,W),num(b,0,H0),str(c,48),d==='#ffd83d'?d:'#fff',num(f,10,30));
     else if(t==='b'&&COLS.has(c))bits(num(a,0,W),num(b,0,H0),c,num(d,0,70),num(f,0,300));
     else if(t==='d'&&COLS.has(d))splat(num(a,0,W),num(b,0,H0),num(c,10,130),d);
-    else if(t==='B')banner(str(a,30),str(b,90),num(c,.5,3));else if(t==='D')D=[]}
+    else if(t==='m'){if(a===me)hitMark(0,!!b)}else if(t==='B')banner(str(a,30),str(b,90),num(c,.5,3));else if(t==='D')D=[]}
   hud()}
 const H0=760;
 function claim(type,k){claimed.add(k.id);if(claimed.size>300)claimed.clear();k.gone=1;cl=[...cl.slice(-5),[++sq,type,k.id,myJ]];urgent=true}
@@ -126,7 +128,7 @@ function clientKnives(dt){const j=you();
   for(const k of K){k.t+=dt;if(k.st!=='fly'||k.gone)continue;k.x=clamp(k.x+k.vx*dt,6,W-6);k.y=clamp(k.y+k.vy*dt,110,714);
     if(!j||j.side===k.side||k.id<0||phase!=='play')continue;const d=gap(k,j),hit=reach(k,j);
     if(j.ct>0&&d<hit+20){claim('c',k);j.ct=0;j.cc=.15;j.inv=.15;j.sv+=5}
-    else if(d<hit&&j.inv<=0){claim('h',k);j.sv-=8;j.inv=.9;j.kick=1;if(k.spoon)bonk(j,k)}}
+    else if(d<hit&&j.inv<=0){claim('h',k);stung(j,k);j.sv-=8;j.inv=.9;j.kick=1;if(k.spoon)bonk(j,k)}}
   K=K.filter(k=>!k.gone);for(const r of rain)r.t=Math.min(1.15,r.t+dt)}
 function onPeers(){if(role==='host'&&mode==='net')readPlayers();if(role==='in')readHost();render()}
 function netTick(now){

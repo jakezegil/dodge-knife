@@ -2,7 +2,7 @@
 /* Controls and the main loop. */
 const active=()=>mode!=='menu'&&!paused&&phase!=='over',fine=!touch;
 const PI2=Math.PI/2,turn=(n,dx,dy,s)=>{const p=pads[n];p.yaw-=dx*s;p.pitch=clamp(p.pitch-dy*s*.8,-.7,.5)};
-const fire=n=>{const j=local(n);if(j&&active())toss(j,aim(j,pads[n]))},snatch=n=>{if(active())grab(local(n))};
+const fire=n=>{if(shown){skipCard();return}const j=local(n);if(j&&active())toss(j,aim(j,pads[n]))},snatch=n=>{if(active())grab(local(n))};
 const ptr=new Map(),stick=[null,null],keys={};
 for(const p of pads)p.assist=touch?.13:.05;
 
@@ -69,21 +69,31 @@ function readKeys(dt){const k=keys,duo=mode==='duo',v=(a,b)=>(k[a]?1:0)-(k[b]?1:
     if(!n&&!duo)z=clamp(z+v('ArrowUp','ArrowDown'),-1,1);p.mx=x||p.tx||0;p.mz=z||p.tz||0;
     const t=n?v('KeyM','KeyN'):clamp(v('KeyE','KeyQ')+(duo?0:v('ArrowRight','ArrowLeft')),-1,1);if(active()&&(!n||duo))p.yaw-=t*dt*2.4}}
 
-function pauseIt(){if(mode==='net'||mode==='menu'||phase==='over')return;paused=!paused;letGo();$('pause').textContent=paused?'Resume':'Pause';if(paused){document.exitPointerLock?.();banner('Paused',fine?'Click to jump back in.':'The knives are waiting.',.1)}else hush()}
-document.addEventListener('visibilitychange',()=>{if(document.hidden){letGo();if(active())pauseIt()}});
+function pauseIt(){if(mode==='net'||mode==='menu'||phase==='over')return;paused=!paused;letGo();pauseIcon();if(paused){document.exitPointerLock?.();banner('Paused',fine?'Click to jump back in.':'The knives are waiting.',.1)}else hush()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)awake();if(document.hidden){letGo();if(active())pauseIt()}});
 $('pause').onclick=e=>{mode==='net'?quit(''):pauseIt();e.target.blur()};
 $('snd').onclick=e=>{mute=!mute;wake();try{localStorage.setItem('dk-mute',mute?'1':'0')}catch(_){}hud();e.target.blur()};
-const enter=m=>{armGyro();letGo();begin(m);if(m==='solo'&&fine)lock()};
+const enter=m=>{armGyro();goFull();letGo();begin(m);awake();if(m==='solo'&&fine)lock()};
 $('solo').onclick=()=>enter('solo');$('duo').onclick=()=>enter('duo');$('again').onclick=()=>enter(mode);$('home').onclick=()=>{wave=1;demo();show()};
-$('online').onclick=()=>{armGyro();openNet()};$('host').onclick=hostGame;$('go').onclick=()=>{armGyro();letGo();goNet();if(fine)lock()};
+$('online').onclick=()=>{armGyro();goFull();openNet();awake()};$('host').onclick=hostGame;$('go').onclick=()=>{armGyro();goFull();letGo();goNet();awake();if(fine)lock()};
 $('nback').onclick=()=>{nv='';note='';show()};$('nleave').onclick=()=>quit('');
 $('swap').onclick=()=>{side=1-side;say({sd:side});render()};$('nick').value=nick;
-$('gfx').onclick=()=>{fastG=!fastG;try{localStorage.setItem('dk-fast',fastG?'1':'0');localStorage.removeItem('dk-level')}catch(_){}setDetail()};
-addEventListener('resize',layout);
+$('next').onclick=()=>{cardAt=-9;skipCard()};
+$('gfx').onclick=()=>{fastG=!fastG;try{localStorage.setItem('dk-fast',fastG?'1':'0');localStorage.removeItem('dk-level')}catch(_){}location.reload()};
+for(const e of['resize','orientationchange'])addEventListener(e,()=>{stale=true;setTimeout(()=>stale=true,350)});
+/* Full screen where the browser allows it (Android, iPad). iPhones only do it from the Home Screen, so say how. */
+const solo1=matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches||navigator.standalone===true;
+function goFull(){const d=document.documentElement;if(!touch||solo1||document.fullscreenElement||!d.requestFullscreen)return;d.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation?.lock?.(screen.orientation.type)).catch(()=>{})}
+$('fullHint').hidden=!touch||solo1||!!document.documentElement.requestFullscreen;
+/* keep the screen on; a host whose phone sleeps would freeze everyone */
+let lockW=null;async function awake(){try{if(!touch||lockW||document.hidden)return;lockW=await navigator.wakeLock?.request('screen')||null;lockW?.addEventListener('release',()=>{lockW=null})}catch(e){}}
+{const h=$('how');try{h.open=!localStorage.getItem('dk-seen');localStorage.setItem('dk-seen','1')}catch(e){h.open=true}}
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 let last=0;
 function frame(now){
-  requestAnimationFrame(frame);const ms=now-last,dt=Math.min(ms/1000||0,.1);last=now;
+  requestAnimationFrame(frame);const ms=now-last;/* menus and pauses don't need 60 frames a second */
+  if((mode==='menu'||paused||phase==='over')&&ms<30&&!stale)return;const dt=Math.min(ms/1000||0,.1);last=now;
   if(!paused){readKeys(dt);if(bt>0&&(bt-=dt)<=0)hush();
     let s=dt;if(slow>0){slow-=dt;s*=.35}const n=Math.max(1,Math.ceil(s/.0125));for(let i=0;i<n;i++)step(s/n)}
   netTick(now);draw(ms)}
